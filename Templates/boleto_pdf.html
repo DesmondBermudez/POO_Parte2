@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmacion de Emision</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f5f1ea;
+            font-family: Arial, sans-serif;
+            color: #2b2b2b;
+        }
+        .page {
+            max-width: 860px;
+            margin: 30px auto;
+            background: white;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+        }
+        .header {
+            border-bottom: 2px solid #e9c89c;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+        }
+        .eyebrow {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: #b86b2c;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #7a4218;
+        }
+        .subtitle {
+            margin-top: 8px;
+            color: #6d6d6d;
+        }
+        .content {
+            display: grid;
+            gap: 12px;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 14px 16px;
+            border: 1px solid #f0dbc0;
+            border-radius: 14px;
+            background: #fffaf4;
+        }
+        .row strong {
+            color: #7a4218;
+            min-width: 180px;
+        }
+        .row span {
+            text-align: right;
+            flex: 1;
+        }
+        .row.full {
+            display: block;
+        }
+        .row.full span {
+            display: block;
+            text-align: left;
+            margin-top: 6px;
+            white-space: pre-line;
+        }
+        .row.total {
+            background: #ffe8c8;
+            border-color: #efb87b;
+        }
+        .row.total strong,
+        .row.total span {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .empty {
+            text-align: center;
+            padding: 30px;
+            border: 2px dashed #d9b489;
+            border-radius: 16px;
+            color: #7a4218;
+        }
+        .actions {
+            margin-top: 26px;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .btn {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-print {
+            background: #ff9f4a;
+            color: white;
+        }
+        .btn-back {
+            background: #f2efe9;
+            color: #5e5e5e;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        @media print {
+            body {
+                background: white;
+            }
+            .page {
+                box-shadow: none;
+                margin: 0;
+                max-width: none;
+                border-radius: 0;
+            }
+            .actions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        {% if disponible %}
+            <div class="header">
+                <div class="eyebrow">Documento imprimible</div>
+                <h1>{{ lineas[0] }}</h1>
+                <div class="subtitle">Use la opcion "Guardar como PDF" del navegador para descargar la confirmacion.</div>
+            </div>
+
+            <div class="content">
+                {% for linea in lineas[1:] %}
+                    {% if ':' in linea %}
+                        {% set partes = linea.split(':', 1) %}
+                        <div class="row {% if 'Precio Final' in partes[0] or 'Precio a Pagar' in partes[0] %}total{% endif %}">
+                            <strong>{{ partes[0] }}:</strong>
+                            <span>{{ partes[1].strip() }}</span>
+                        </div>
+                    {% else %}
+                        <div class="row full">
+                            <span>{{ linea }}</span>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="actions">
+                <a class="btn btn-back" href="/">Volver</a>
+                <button class="btn btn-print" onclick="window.print()">Descargar PDF</button>
+            </div>
+        {% else %}
+            <div class="empty">
+                No hay una confirmacion de emision disponible todavia.
+            </div>
+            <div class="actions">
+                <a class="btn btn-back" href="/">Volver</a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if disponible %}
+    <script>
+        window.addEventListener('load', function () {
+            window.print();
+        });
+    </script>
+    {% endif %}
+</body>
+</html>
